@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="API de frases e provérbios: frase aleatória, frase do dia, busca, tags e cartões SVG para incorporar." />
+    <meta name="theme-color" content="#f6efe4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Ditado — API de frases e provérbios</title>
+  </head>
+  <body>
+    <div class="page" id="app" data-state="loading">
+      <header class="top">
+        <a class="brand" href="./">Ditado<span aria-hidden="true">”</span></a>
+        <nav class="top__nav" aria-label="Seções">
+          <a href="#explorar">Explorar</a>
+          <a href="#incorporar">Incorporar</a>
+          <a href="#api">API</a>
+          <a href="#admin">Administrar</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-label">
+          <div class="hero__bar">
+            <p class="hero__label" id="hero-label">Frase aleatória</p>
+            <div class="hero__filters">
+              <label class="select">
+                <span class="visually-hidden">Idioma</span>
+                <select id="lang">
+                  <option value="">Todos os idiomas</option>
+                  <option value="pt">Português</option>
+                  <option value="en">Inglês</option>
+                  <option value="es">Espanhol</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <figure class="quote" id="quote" aria-live="polite">
+            <blockquote class="quote__text" id="quote-text">Carregando…</blockquote>
+            <figcaption class="quote__author" id="quote-author"></figcaption>
+          </figure>
+
+          <div class="hero__actions">
+            <button type="button" class="btn btn--primary" id="next">Outra frase <kbd>espaço</kbd></button>
+            <button type="button" class="btn" id="today">Frase do dia</button>
+            <button type="button" class="btn btn--ghost" id="copy">Copiar</button>
+          </div>
+
+          <div class="tags" id="tags" role="group" aria-label="Filtrar por tema"></div>
+        </section>
+
+        <div class="notice" id="notice" role="alert" hidden></div>
+
+        <section class="section" id="explorar" aria-labelledby="explore-title">
+          <div class="section__head">
+            <h2 id="explore-title">Explorar</h2>
+            <label class="search">
+              <span class="visually-hidden">Buscar frases</span>
+              <input id="search" type="search" placeholder="Buscar no texto ou autor…" maxlength="100" autocomplete="off" />
+            </label>
+          </div>
+          <p class="muted" id="list-count" aria-live="polite"></p>
+          <ol class="list" id="list"></ol>
+          <nav class="pager" aria-label="Páginas">
+            <button type="button" class="btn btn--small" id="prev-page">← Anteriores</button>
+            <span id="page-info"></span>
+            <button type="button" class="btn btn--small" id="next-page">Próximas →</button>
+          </nav>
+        </section>
+
+        <section class="section embed" id="incorporar" aria-labelledby="embed-title">
+          <div class="section__head">
+            <h2 id="embed-title">Incorpore no seu README</h2>
+          </div>
+          <p class="muted">A frase do dia como imagem SVG. Funciona em READMEs do GitHub, sites e e-mails.</p>
+          <div class="embed__grid">
+            <div class="embed__preview">
+              <img id="embed-img" alt="Pré-visualização do cartão da frase do dia" />
+            </div>
+            <div class="embed__controls">
+              <div class="segmented" role="radiogroup" aria-label="Tema do cartão">
+                <button type="button" role="radio" data-theme="light" aria-checked="true">Claro</button>
+                <button type="button" role="radio" data-theme="dark" aria-checked="false">Escuro</button>
+                <button type="button" role="radio" data-theme="terracota" aria-checked="false">Terracota</button>
+              </div>
+              <label class="code-field">
+                <span>Markdown</span>
+                <textarea id="embed-code" rows="3" readonly></textarea>
+              </label>
+              <button type="button" class="btn btn--small" id="copy-embed">Copiar Markdown</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="api" aria-labelledby="api-title">
+          <div class="section__head">
+            <h2 id="api-title">API</h2>
+            <a class="btn btn--small" href="/api/openapi.json" target="_blank" rel="noopener">openapi.json</a>
+          </div>
+          <p class="muted">Leitura pública, com CORS liberado. Escrita protegida pela chave <code>X-Api-Key</code>.</p>
+          <div class="table-wrap">
+            <table class="endpoints">
+              <thead>
+                <tr><th scope="col">Método</th><th scope="col">Rota</th><th scope="col">Descrição</th></tr>
+              </thead>
+              <tbody id="endpoints"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section admin" id="admin" aria-labelledby="admin-title">
+          <div class="section__head">
+            <h2 id="admin-title">Administrar</h2>
+          </div>
+          <form class="key-form" id="key-form" autocomplete="off">
+            <label class="field">
+              <span>Chave de administração (ADMIN_KEY)</span>
+              <input id="admin-key" type="password" placeholder="Cole a chave definida no .env do servidor" />
+            </label>
+            <button type="submit" class="btn btn--small">Usar chave</button>
+            <button type="button" class="btn btn--small btn--ghost" id="forget-key" hidden>Esquecer</button>
+          </form>
+          <p class="muted small">A chave fica só nesta aba (sessionStorage) e é enviada no cabeçalho <code>X-Api-Key</code>.</p>
+
+          <form class="quote-form" id="quote-form" novalidate hidden>
+            <h3 id="form-title">Nova frase</h3>
+            <input type="hidden" id="f-id" />
+            <label class="field field--wide">
+              <span>Frase</span>
+              <textarea id="f-text" rows="3" maxlength="400" required></textarea>
+              <small class="field-error" data-for="text"></small>
+            </label>
+            <label class="field">
+              <span>Autor</span>
+              <input id="f-author" maxlength="80" placeholder="Autor desconhecido" />
+              <small class="field-error" data-for="author"></small>
+            </label>
+            <label class="field">
+              <span>Fonte <small>(livro, discurso…)</small></span>
+              <input id="f-source" maxlength="120" />
+              <small class="field-error" data-for="source"></small>
+            </label>
+            <label class="field">
+              <span>Idioma</span>
+              <select id="f-language">
+                <option value="pt">Português</option>
+                <option value="en">Inglês</option>
+                <option value="es">Espanhol</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Tags <small>(separadas por vírgula)</small></span>
+              <input id="f-tags" placeholder="paciencia, trabalho" />
+              <small class="field-error" data-for="tags"></small>
+            </label>
+            <div class="quote-form__actions">
+              <button type="submit" class="btn btn--primary" id="f-submit">Cadastrar</button>
+              <button type="button" class="btn btn--ghost" id="f-cancel" hidden>Cancelar edição</button>
+              <p class="form-status" id="form-status" role="status"></p>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <p>As frases iniciais são provérbios e ditados populares, de domínio público. Novas frases entram pela API.</p>
+        <p>Projeto de portfólio · <a href="https://github.com/NullVulp/quotes-api" target="_blank" rel="noopener noreferrer">código-fonte</a></p>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
