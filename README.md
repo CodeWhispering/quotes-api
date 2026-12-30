@@ -2,7 +2,7 @@
 
 # Ditado — API de frases e provérbios
 
-[![Testes](https://github.com/NullVulp/quotes-api/actions/workflows/testes.yml/badge.svg)](https://github.com/NullVulp/quotes-api/actions/workflows/testes.yml)
+[![Testes](https://github.com/CodeWhispering/quotes-api/actions/workflows/testes.yml/badge.svg)](https://github.com/CodeWhispering/quotes-api/actions/workflows/testes.yml)
 
 API REST em **Node.js** com o **SQLite embutido do Node** (`node:sqlite`, sem dependências): frase aleatória, frase do dia, busca, filtros por tema, autor e idioma, **cartões SVG** para incorporar em READMEs, especificação **OpenAPI** e escrita protegida por chave. Vem com uma página que usa a própria API.
 
@@ -90,7 +90,7 @@ A pasta `data/` e o `.env` estão no `.gitignore`.
 Requisitos: **Node.js 22.13 ou mais novo** (por causa do `node:sqlite`) e npm. Funciona no Windows, Linux e macOS.
 
 ```bash
-git clone https://github.com/NullVulp/quotes-api.git
+git clone https://github.com/CodeWhispering/quotes-api.git
 cd quotes-api
 npm install
 npm run dev      # API (3006) + página (5173) — abra http://localhost:5173
